@@ -1,0 +1,27 @@
+
+# Credenciais e configurações locais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+config
+
+# Arquivos Python temporários
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Documentos e dados pessoais
+*.pdf
+*.docx
+*.xlsx
+*.csv
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
