@@ -1,24 +1,23 @@
 # Armazinity — Gestão de Documentos para IA
 
-**Arquitetura Serverless AWS | Segurança, armazenamento e recuperação de documentos**
+**Arquitetura Serverless na AWS | Segurança, armazenamento e recuperação de documentos**
 
-Projeto desenvolvido a partir de um Trabalho de Conclusão de Curso (TCC) da Escola da Nuvem, com o objetivo de implementar uma solução em nuvem para armazenamento, gerenciamento e recuperação segura de documentos destinados a futuras aplicações de Inteligência Artificial.
+## Sobre o projeto
 
-O Armazinity utiliza serviços serverless da AWS para autenticação de usuários, armazenamento privado de arquivos, controle de acesso individualizado e geração de URLs temporárias para transferência de documentos.
+O Armazinity é um projeto desenvolvido a partir de um Trabalho de Conclusão de Curso (TCC), com o objetivo de implementar uma solução em nuvem para armazenamento, gerenciamento e recuperação segura de documentos destinados a futuras aplicações de Inteligência Artificial.
 
-O projeto também possui um simulador visual em HTML, desenvolvido para demonstrar a experiência de utilização da solução e apresentar indicadores ilustrativos.
+A solução utiliza uma arquitetura serverless na AWS, com autenticação de usuários, armazenamento privado de arquivos e controle de acesso aos documentos.
 
----
+O projeto também conta com um simulador visual local, desenvolvido para demonstrar as principais funcionalidades e facilitar a apresentação da solução.
 
-## Visão geral
+## Objetivos
 
-- Autenticação de usuários por meio do Amazon Cognito.
-- Upload de documentos utilizando URLs pré-assinadas.
-- Armazenamento privado no Amazon S3.
-- Separação dos documentos por usuário autenticado.
-- Recuperação segura de documentos.
-- Validação inicial da assinatura de arquivos.
-- Controle de acesso implementado na AWS Lambda.
+- Implementar armazenamento privado de documentos na AWS.
+- Utilizar autenticação para identificar os usuários.
+- Controlar o acesso individual aos documentos.
+- Disponibilizar operações de upload e recuperação de arquivos.
+- Validar os formatos e a assinatura dos arquivos recebidos.
+- Aplicar serviços gerenciados e arquitetura serverless.
 
 ## Arquitetura e tecnologias
 
@@ -27,149 +26,193 @@ O projeto também possui um simulador visual em HTML, desenvolvido para demonstr
 | Amazon S3 | Armazenamento privado dos documentos. |
 | AWS Lambda | Processamento das requisições e validação dos arquivos. |
 | Amazon API Gateway | Exposição dos endpoints por meio de HTTP API. |
-| Amazon Cognito | Autenticação e emissão de tokens JWT. |
+| Amazon Cognito | Autenticação de usuários e emissão de tokens JWT. |
 | AWS IAM | Gerenciamento de permissões entre os serviços. |
 | Amazon CloudWatch | Registros de execução da função Lambda. |
+
+### Diagrama da arquitetura AWS
+
+```mermaid
+flowchart TD
+    U[Usuário] --> C[Amazon Cognito]
+    C -->|Token JWT| U
+    U -->|Requisição autenticada| API[Amazon API Gateway]
+    API -->|POST /upload ou GET /arquivo| L[AWS Lambda]
+    L -->|Verificação de autorização| S3[Amazon S3]
+    L --> CW[Amazon CloudWatch]
+    L -->|Geração de URL pré-assinada| U
+    U -->|Upload ou download| S3
+```
 
 ### Fluxo de funcionamento
 
 1. O usuário realiza a autenticação pelo Amazon Cognito.
-2. O token JWT é utilizado nas requisições à API.
-3. A API Gateway encaminha a solicitação à AWS Lambda.
-4. A Lambda identifica o usuário autenticado por meio do identificador `sub`.
-5. Para upload, a Lambda gera uma URL pré-assinada para envio direto ao S3.
-6. Para recuperação, a Lambda verifica se o documento pertence ao usuário autenticado.
-7. Após as validações, é gerada uma URL temporária para download.
+2. O Cognito fornece um token JWT para identificar o usuário.
+3. O usuário envia uma requisição autenticada ao Amazon API Gateway.
+4. O API Gateway valida o token por meio do autorizador JWT.
+5. A AWS Lambda processa a solicitação e identifica o usuário autenticado.
+6. A função verifica as permissões e gera uma URL pré-assinada para a operação solicitada.
+7. O arquivo é enviado ao Amazon S3 ou recuperado diretamente por meio da URL temporária.
 
-## Configurações da implementação AWS
+## Configurações implementadas na AWS
 
-| Recurso | Configuração |
-|---|---|
-| Região AWS | us-east-1 |
-| Amazon S3 | Bucket privado com versionamento |
-| Criptografia | SSE-S3 (AES-256) |
-| AWS Lambda | Python 3.12 |
-| Memória Lambda | 128 MB |
-| Timeout Lambda | 10 segundos |
-| API Gateway | HTTP API |
-| Autenticação | Cognito JWT Authorizer |
-| Validade das URLs | 300 segundos |
-| Ciclo de vida S3 | Transição para Glacier Instant Retrieval após 365 dias |
+### Amazon S3
 
-O bucket possui bloqueio de acesso público habilitado. Os documentos são organizados em caminhos individuais, associados ao identificador do usuário autenticado.
+- Bucket privado: `gestao-documentos-ia-tcc-escolanuvem-2026`
+- Região: `us-east-1`
+- Bloqueio de acesso público habilitado.
+- Versionamento habilitado.
+- Criptografia padrão SSE-S3 (AES-256).
+- Regra de ciclo de vida para transição de versões atuais dos objetos para S3 Glacier Instant Retrieval após 365 dias.
+
+Os documentos são organizados utilizando uma estrutura de diretórios baseada no identificador do usuário:
+
+```text
+documentos/
+└── user_id/
+    └── document_id/
+        └── arquivo.pdf
+```
+
+### AWS Lambda
+
+- Função: `lambda-gestao-documentos-ia`
+- Runtime: Python 3.12
+- Memória: 128 MB
+- Timeout: 10 segundos.
+- Integração com Amazon S3.
+- Validação de arquivos e controle de acesso por usuário.
+- Geração de URLs pré-assinadas com validade de 300 segundos.
+
+### Amazon API Gateway
+
+API HTTP com os seguintes endpoints:
+
+| Método | Endpoint | Finalidade |
+|---|---|---|
+| POST | `/upload` | Solicitar URL pré-assinada para envio de documento. |
+| GET | `/arquivo` | Solicitar recuperação de documento autorizado. |
+
+O acesso aos endpoints é protegido por um autorizador JWT integrado ao Amazon Cognito.
+
+### Amazon Cognito
+
+Responsável pela autenticação dos usuários e emissão dos tokens JWT utilizados nas requisições à API.
+
+### AWS IAM
+
+A função Lambda utiliza uma role com permissões específicas para acessar os objetos no Amazon S3 e registrar sua execução no CloudWatch.
+
+## Segurança e controle de acesso
+
+A solução implementa mecanismos para proteger os documentos armazenados:
+
+- Autenticação de usuários com Amazon Cognito.
+- Validação de tokens JWT no API Gateway.
+- Identificação do usuário autenticado na AWS Lambda.
+- Verificação de propriedade do documento antes da recuperação.
+- Restrição de acesso aos objetos do S3.
+- Bucket sem acesso público.
+- Criptografia dos objetos armazenados.
+- URLs pré-assinadas temporárias.
+- Validação do tipo e da assinatura dos arquivos.
+
+A estrutura das chaves no S3 permite associar cada documento ao identificador do usuário responsável.
 
 ## Funcionalidades implementadas
 
 - Autenticação de usuários.
-- Upload de documentos por URL pré-assinada.
-- Armazenamento individualizado por usuário.
-- Recuperação de documentos com controle de autorização.
-- Geração de URLs temporárias para upload e download.
-- Validação inicial de arquivos PDF, JPEG e PNG.
-- Bloqueio de arquivos cuja assinatura não corresponde ao formato declarado.
-- Tratamento de erros de autenticação, autorização e documentos inexistentes.
-
-## Endpoints da API
-
-| Método | Rota | Descrição |
-|---|---|---|
-| POST | `/upload` | Solicita uma URL temporária para upload de documentos. |
-| GET | `/arquivo` | Valida a autorização e solicita a recuperação de um documento. |
-
-## Segurança e isolamento entre usuários
-
-O controle de acesso utiliza o identificador único `sub` fornecido pelo Amazon Cognito.
-
-Cada documento é armazenado em um caminho individual:
-
-```text
-documentos/{user_id}/{document_id}/{filename}
-```
-
-A Lambda verifica se a chave solicitada pertence ao usuário autenticado antes de permitir a recuperação.
-
-### Usuários utilizados nos testes
-
-- Hellen
-- Priscila
-- Pedro
-
-Os usuários foram cadastrados no Amazon Cognito e utilizados para validar autenticação, upload, recuperação e isolamento de documentos.
+- Solicitação de upload de documentos.
+- Armazenamento privado no Amazon S3.
+- Recuperação de documentos por URL pré-assinada.
+- Isolamento de documentos entre usuários.
+- Validação de formatos PDF, JPEG e PNG.
+- Verificação da assinatura dos arquivos.
+- Tratamento de erros e respostas HTTP.
+- Registro de execução no CloudWatch.
 
 ## Testes realizados
 
-| Cenário | Resultado |
-|---|---|
-| Autenticação da Hellen | Aprovado |
-| Autenticação da Priscila | Aprovado |
-| Autenticação do Pedro | Aprovado |
-| Upload de documento PDF | Aprovado |
-| Recuperação de documento da Hellen | HTTP 200 |
-| Upload de documento pelo Pedro | HTTP 200 |
-| Recuperação do próprio documento pelo Pedro | HTTP 200 |
-| Priscila tentando acessar documento da Hellen | HTTP 403 |
-| Pedro tentando acessar documento da Hellen | HTTP 403 |
-| Arquivo com assinatura inválida | HTTP 415 |
-| Documento inexistente | HTTP 404 |
+Foram realizados testes de integração para verificar o funcionamento dos endpoints e os mecanismos de segurança.
 
-### Validação do documento recuperado
+| Cenário | Resultado esperado | Resultado |
+|---|---|---|
+| Upload de documento válido | Solicitação de URL pré-assinada | Sucesso |
+| Recuperação de documento autorizado | Disponibilização do arquivo | Sucesso |
+| Acesso a documento de outro usuário | Bloqueio da operação | HTTP 403 |
+| Envio de arquivo com assinatura inválida | Rejeição do arquivo | HTTP 415 |
+| Recuperação de documento inexistente | Documento não encontrado | HTTP 404 |
 
-O documento enviado e recuperado pelo Pedro passou pelas seguintes verificações:
+Os testes demonstraram o funcionamento do controle de acesso individual e das validações implementadas na função Lambda.
 
-- Assinatura inicial `%PDF-`.
-- Presença do marcador final `%%EOF`.
-- Download concluído com 154.239 bytes.
+## Demonstração visual — Armazinity
 
-Essas verificações demonstram a validação básica do formato do arquivo, não uma análise completa de integridade.
+As imagens abaixo apresentam telas do simulador visual desenvolvido para demonstrar a proposta e as funcionalidades do projeto.
 
-## Simulador demonstrativo HTML
+**Importante:** o simulador é uma demonstração local. Suas operações, métricas e informações são simuladas e não representam consultas ou operações em tempo real nos serviços AWS.
 
-O projeto também conta com uma interface demonstrativa desenvolvida em HTML, chamada **Armazinity Demo**.
+### Dashboard
 
-O simulador apresenta uma representação visual da experiência de gerenciamento de documentos e de alguns indicadores relacionados à solução.
+![Dashboard do Armazinity](docs/images/dashboard.png)
 
-**Importante:** o simulador é executado localmente e utiliza serviços, operações e métricas simulados. Ele não está conectado à infraestrutura AWS e não realiza operações reais no Amazon S3, Cognito, Lambda ou API Gateway.
+### Gestão de documentos
 
-A implementação real dos serviços AWS está documentada separadamente neste repositório.
+![Tela de gestão de documentos](docs/images/gestao-documentos.png)
 
-**[Acessar o simulador Armazinity](docs/demo/armazinity-demo.html)**
+### Upload de documentos
 
-## Estrutura do repositório
+![Tela de upload de documentos](docs/images/upload.png)
+
+### Segurança
+
+![Tela demonstrativa de segurança](docs/images/seguranca.png)
+
+### Acessar o simulador
+
+[**Abrir demonstração visual do Armazinity**](docs/demo/armazinity-demo.html)
+
+## Estrutura do projeto
 
 ```text
 gestao-documentos-ia/
+│
+├── src/
+│   └── lambda_function.py
+│
+├── tests/
+│   ├── recuperar_documento.py
+│   ├── testar_assinatura_invalida.py
+│   ├── testar_isolamento.py
+│   ├── recuperar_documento_pedro.py
+│   └── upload_pedro.py
+│
 ├── docs/
 │   ├── demo/
 │   │   └── armazinity-demo.html
-│   └── evidencias/
-├── src/
-│   └── lambda_function.py
-├── tests/
-│   ├── recuperar_documento.py
-│   ├── recuperar_documento_pedro.py
-│   ├── testar_assinatura_invalida.py
-│   ├── testar_isolamento.py
-│   └── upload_pedro.py
+│   │
+│   └── images/
+│       ├── dashboard.png
+│       ├── gestao-documentos.png
+│       ├── upload.png
+│       └── seguranca.png
+│
 ├── .env.example
 ├── .gitignore
-├── requirements.txt
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
 ## Limitações e melhorias futuras
 
-A implementação atual realiza validação inicial da assinatura dos arquivos, mas não possui análise antivírus nem verificação completa de integridade.
+O projeto representa uma implementação acadêmica e demonstrativa. Algumas melhorias podem ser consideradas em evoluções futuras:
 
-Outras funcionalidades podem ser consideradas futuramente, como:
+- Implementação de antivírus para análise dos arquivos enviados.
+- Ampliação dos mecanismos de auditoria.
+- Monitoramento e alertas mais detalhados.
+- Aprimoramento da interface de gerenciamento.
+- Integração com serviços de processamento documental e Inteligência Artificial.
 
-- Análise antivírus dos documentos.
-- Monitoramento e indicadores operacionais mais completos.
-- Automação de implantação da infraestrutura.
-- Integração com serviços de processamento de documentos para aplicações de IA.
-
-Esses itens são possibilidades de evolução e não devem ser considerados funcionalidades já implementadas.
-
-## Conhecimentos aplicados
+## Competências aplicadas
 
 - Arquitetura Serverless na AWS.
 - Amazon S3 e armazenamento de objetos.
@@ -181,6 +224,7 @@ Esses itens são possibilidades de evolução e não devem ser considerados func
 - Segurança e isolamento de dados por usuário.
 - Integração entre serviços AWS.
 - Testes de integração utilizando Python.
+- Documentação técnica e GitHub.
 
 ---
 
