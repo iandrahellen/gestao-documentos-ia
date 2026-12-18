@@ -1,0 +1,1373 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Startup Armazinity</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-2: #334155;
+        --border: #475569;
+        --text: #f1f5f9;
+        --text-2: #94a3b8;
+        --accent: #38bdf8;
+        --accent-2: #f59e0b;
+        --accent-3: #34d399;
+        --danger: #ef4444;
+        --radius: 8px;
+        --font: system-ui, -apple-system, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 16px;
+        min-height: 100vh;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin-bottom: 4px;
+      }
+      .subtitle {
+        color: var(--text-2);
+        font-size: 0.85rem;
+        margin-bottom: 16px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+      }
+      .tab {
+        padding: 8px 16px;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        color: var(--text-2);
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.2s;
+      }
+      .tab:hover {
+        color: var(--text);
+      }
+      .tab.active {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+
+      .panel {
+        display: none;
+      }
+      .panel.active {
+        display: block;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      .card-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .arch-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .arch-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 8px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .arch-box:hover {
+        border-color: var(--accent);
+        transform: translateY(-2px);
+      }
+      .arch-box.selected {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+      }
+      .arch-icon {
+        font-size: 1.8rem;
+        margin-bottom: 6px;
+      }
+      .arch-name {
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+      .arch-desc {
+        font-size: 0.65rem;
+        color: var(--text-2);
+        margin-top: 4px;
+      }
+      .flow-arrow {
+        text-align: center;
+        color: var(--accent);
+        font-size: 1.2rem;
+        margin: 4px 0;
+      }
+
+      .s3-bucket {
+        background: linear-gradient(135deg, #1e3a5f, #0f172a);
+        border: 2px solid var(--accent);
+        border-radius: 12px;
+        padding: 16px;
+        min-height: 200px;
+      }
+      .bucket-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .bucket-name {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .bucket-badge {
+        background: var(--danger);
+        color: white;
+        font-size: 0.6rem;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-weight: 600;
+      }
+      .prefix-folder {
+        background: var(--surface-2);
+        border-radius: var(--radius);
+        margin-bottom: 8px;
+        overflow: hidden;
+      }
+      .prefix-header {
+        padding: 8px 12px;
+        background: rgba(56, 189, 248, 0.1);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      .prefix-header:hover {
+        background: rgba(56, 189, 248, 0.2);
+      }
+      .prefix-files {
+        padding: 8px 12px;
+        display: none;
+      }
+      .prefix-files.open {
+        display: block;
+      }
+      .file-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 8px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        margin-bottom: 4px;
+        background: var(--surface);
+      }
+      .file-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .file-tag {
+        font-size: 0.6rem;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-weight: 500;
+      }
+      .tag-standard {
+        background: #3b82f6;
+        color: white;
+      }
+      .tag-glacier {
+        background: #f59e0b;
+        color: #1e293b;
+      }
+      .form-group {
+        margin-bottom: 12px;
+      }
+      .form-label {
+        display: block;
+        font-size: 0.8rem;
+        margin-bottom: 4px;
+        color: var(--text-2);
+      }
+      .form-input,
+      .form-select {
+        width: 100%;
+        padding: 8px 12px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        font-size: 0.85rem;
+      }
+      .form-input:focus,
+      .form-select:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .btn {
+        padding: 8px 20px;
+        border: none;
+        border-radius: var(--radius);
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #0f172a;
+      }
+      .btn-primary:hover {
+        opacity: 0.9;
+      }
+      .btn-success {
+        background: var(--accent-3);
+        color: #0f172a;
+      }
+      .btn-danger {
+        background: var(--danger);
+        color: white;
+      }
+      .btn-sm {
+        padding: 4px 12px;
+        font-size: 0.75rem;
+      }
+
+      .console {
+        background: #000;
+        border-radius: var(--radius);
+        padding: 12px;
+        font-family: "Courier New", monospace;
+        font-size: 0.7rem;
+        max-height: 200px;
+        overflow-y: auto;
+        color: #4ade80;
+        line-height: 1.5;
+      }
+      .log-entry {
+        margin-bottom: 2px;
+      }
+      .log-time {
+        color: #94a3b8;
+      }
+      .log-info {
+        color: #38bdf8;
+      }
+      .log-warn {
+        color: #f59e0b;
+      }
+      .log-ok {
+        color: #34d399;
+      }
+
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .metric-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px;
+        text-align: center;
+      }
+      .metric-value {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .metric-label {
+        font-size: 0.7rem;
+        color: var(--text-2);
+        margin-top: 4px;
+      }
+
+      .url-box {
+        background: #000;
+        border: 1px solid var(--accent-3);
+        border-radius: var(--radius);
+        padding: 12px;
+        font-family: monospace;
+        font-size: 0.7rem;
+        color: var(--accent-3);
+        word-break: break-all;
+        margin: 8px 0;
+      }
+
+      .timeline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0;
+        padding: 12px;
+        background: var(--surface-2);
+        border-radius: var(--radius);
+      }
+      .timeline-step {
+        flex: 1;
+        text-align: center;
+        padding: 8px;
+        border-radius: var(--radius);
+      }
+      .step-active {
+        background: rgba(56, 189, 248, 0.2);
+        border: 1px solid var(--accent);
+      }
+      .step-pending {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text-2);
+      }
+      .timeline-arrow {
+        color: var(--text-2);
+        font-size: 0.8rem;
+      }
+
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      @media (max-width: 768px) {
+        .two-col {
+          grid-template-columns: 1fr;
+        }
+        .arch-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .metrics-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      .toast {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        background: var(--surface);
+        border: 1px solid var(--accent);
+        border-radius: var(--radius);
+        padding: 12px 20px;
+        font-size: 0.85rem;
+        z-index: 1000;
+        animation: slideIn 0.3s ease;
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      .service-detail {
+        background: var(--surface-2);
+        border-radius: var(--radius);
+        padding: 16px;
+        margin-top: 12px;
+        font-size: 0.8rem;
+        line-height: 1.6;
+      }
+      .service-detail h4 {
+        margin: 0 0 8px 0;
+        color: var(--accent);
+        font-size: 0.9rem;
+      }
+      .service-detail ul {
+        margin: 0;
+        padding-left: 16px;
+      }
+      .service-detail li {
+        margin-bottom: 4px;
+      }
+
+      table {
+        width: 100%;
+        font-size: 0.8rem;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 8px;
+      }
+      th {
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+      tr {
+        border-bottom: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Armazinity</h1>
+      <div class="subtitle">
+        Gestão de Documentos para IA | Serverless AWS (Ambiente demonstrativo
+        local com serviços e métricas AWS simulados)
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('arch')">Arquitetura</div>
+        <div class="tab" onclick="switchTab('upload')">Upload</div>
+        <div class="tab" onclick="switchTab('bucket')">S3 Bucket</div>
+        <div class="tab" onclick="switchTab('security')">Seguranca</div>
+        <div class="tab" onclick="switchTab('lifecycle')">Lifecycle</div>
+        <div class="tab" onclick="switchTab('monitor')">Monitoramento</div>
+      </div>
+
+      <!-- TAB: ARQUITETURA -->
+      <div class="panel active" id="panel-arch">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value" id="metric-files">0</div>
+            <div class="metric-label">Arquivos Armazenados</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="metric-users">3</div>
+            <div class="metric-label">Usuarios Ativos</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="metric-storage">0 MB</div>
+            <div class="metric-label">Storage Utilizado</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" id="metric-cost">$0.00</div>
+            <div class="metric-label">Custo Estimado/mes</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Diagrama de Arquitetura Serverless</div>
+          <div class="arch-grid">
+            <div
+              class="arch-box"
+              id="box-apigw"
+              onclick="selectService('apigw')"
+            >
+              <div class="arch-icon">&#127760;</div>
+              <div class="arch-name">API Gateway</div>
+              <div class="arch-desc">Recebe requisicoes HTTP</div>
+            </div>
+            <div
+              class="arch-box"
+              id="box-lambda"
+              onclick="selectService('lambda')"
+            >
+              <div class="arch-icon">&#955;</div>
+              <div class="arch-name">AWS Lambda</div>
+              <div class="arch-desc">Processa requisicoes</div>
+            </div>
+            <div class="arch-box" id="box-s3" onclick="selectService('s3')">
+              <div class="arch-icon">&#128230;</div>
+              <div class="arch-name">Amazon S3</div>
+              <div class="arch-desc">Armazena documentos</div>
+            </div>
+            <div class="arch-box" id="box-iam" onclick="selectService('iam')">
+              <div class="arch-icon">&#128272;</div>
+              <div class="arch-name">AWS IAM</div>
+              <div class="arch-desc">Controle de acesso</div>
+            </div>
+          </div>
+          <div class="flow-arrow">
+            Fluxo: Cliente -> API Gateway -> Lambda -> S3 (com IAM)
+          </div>
+          <div class="service-detail" id="service-detail" style="display: none">
+            <h4 id="detail-title"></h4>
+            <div id="detail-content"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Logs da Arquitetura (CloudWatch)</div>
+          <div class="console" id="arch-logs"></div>
+        </div>
+      </div>
+
+      <!-- TAB: UPLOAD -->
+      <div class="panel" id="panel-upload">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Simular Upload de Documento</div>
+            <div class="form-group">
+              <label class="form-label"
+                >Usuario (simula autenticacao JWT/Cognito)</label
+              >
+              <select class="form-select" id="upload-user">
+                <option value="user-001">user-001 (Hellen)</option>
+                <option value="user-002">user-002 (Priscila)</option>
+                <option value="user-003">user-003 (Pedro Costa)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nome do Arquivo</label>
+              <input
+                class="form-input"
+                id="upload-filename"
+                type="text"
+                placeholder="ex: contrato.pdf"
+                value="documento_tcc.pdf"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tamanho (simulado)</label>
+              <select class="form-select" id="upload-size">
+                <option value="2.5">2.5 MB (PDF pequeno)</option>
+                <option value="15">15 MB (PDF medio)</option>
+                <option value="50">50 MB (Imagem alta resolucao)</option>
+                <option value="200">200 MB (Lote de documentos)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label"
+                >Idade do arquivo (simula data de upload)</label
+              >
+              <select class="form-select" id="upload-age">
+                <option value="0">Hoje (0 dias)</option>
+                <option value="30">30 dias atras</option>
+                <option value="180">6 meses atras</option>
+                <option value="400">
+                  400 dias atras (ja no Glacier Instant Retrieval)
+                </option>
+                <option value="800">
+                  800 dias atras (Glacier Instant Retrieval)
+                </option>
+              </select>
+            </div>
+            <button class="btn btn-primary" onclick="simulateUpload()">
+              Enviar para S3
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Simular Download (URL Pre-assinada)</div>
+            <div class="form-group">
+              <label class="form-label">Usuario solicitante</label>
+              <select class="form-select" id="download-user">
+                <option value="user-001">user-001 (Hellen)</option>
+                <option value="user-002">user-002 (Priscila)</option>
+                <option value="user-003">user-003 (Pedro Costa)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Arquivo a recuperar</label>
+              <select class="form-select" id="download-file">
+                <option value="">-- Selecione um arquivo --</option>
+              </select>
+            </div>
+            <button class="btn btn-success" onclick="simulateDownload()">
+              Gerar URL Pre-assinada
+            </button>
+            <div id="download-result" style="margin-top: 12px; display: none">
+              <div class="form-label">
+                URL Pre-assinada gerada (expira em 5 min):
+              </div>
+              <div class="url-box" id="presigned-url"></div>
+              <div class="form-label" style="margin-top: 8px">
+                Validacao de acesso:
+              </div>
+              <div id="access-check" style="font-size: 0.8rem"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Logs de API (API Gateway + Lambda)</div>
+          <div class="console" id="upload-logs"></div>
+        </div>
+      </div>
+
+      <!-- TAB: BUCKET -->
+      <div class="panel" id="panel-bucket">
+        <div class="card">
+          <div class="card-title">
+            Bucket: gestao-documentos-ia-tcc-escolanuvem-2026 (Block Public Access: ON)
+          </div>
+          <div class="s3-bucket" id="s3-bucket-content">
+            <div class="bucket-header">
+              <span class="bucket-name">s3://gestao-documentos-ia-tcc-escolanuvem-2026</span>
+              <span class="bucket-badge">PRIVADO</span>
+            </div>
+            <div id="bucket-folders"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Distribuicao por Classe de Armazenamento</div>
+          <div
+            style="
+              display: flex;
+              gap: 16px;
+              align-items: center;
+              margin-bottom: 12px;
+            "
+          >
+            <div style="flex: 1">
+              <div
+                style="
+                  display: flex;
+                  height: 24px;
+                  border-radius: 4px;
+                  overflow: hidden;
+                "
+                id="storage-bar"
+              >
+                <div
+                  style="width: 0%; background: #3b82f6"
+                  id="bar-standard"
+                ></div>
+                <div
+                  style="width: 0%; background: #f59e0b"
+                  id="bar-glacier"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 24px; font-size: 0.75rem">
+            <span><b id="count-standard">0</b> Standard</span>
+            <span><b id="count-glacier">0</b> Glacier Instant Retrieval</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SEGURANCA -->
+      <div class="panel" id="panel-security">
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Politica IAM - Lambda Role</div>
+            <div class="console" style="max-height: 300px">
+              <div class="log-entry">
+                <span class="log-time">Policy:</span>
+                <span class="log-info">policy-s3-gestao-documentos-ia</span>
+              </div>
+              <div class="log-entry">{</div>
+              <div class="log-entry">"Version": "2012-10-17",</div>
+              <div class="log-entry">"Statement": [</div>
+              <div class="log-entry">{</div>
+              <div class="log-entry">"Effect": "Allow",</div>
+              <div class="log-entry">"Action": [</div>
+              <div class="log-entry">"s3:PutObject",</div>
+              <div class="log-entry">"s3:GetObject",</div>
+              <div class="log-entry">"s3:ListBucket"</div>
+              <div class="log-entry">],</div>
+              <div class="log-entry">"Resource": [</div>
+              <div class="log-entry">
+                "arn:aws:s3:::gestao-documentos-ia-tcc-escolanuvem-2026",
+              </div>
+              <div class="log-entry">
+                "arn:aws:s3:::gestao-documentos-ia-tcc-escolanuvem-2026/*"
+              </div>
+              <div class="log-entry">]</div>
+              <div class="log-entry">},</div>
+              <div class="log-entry">{</div>
+              <div class="log-entry">"Effect": "Allow",</div>
+              <div class="log-entry">"Action": "logs:*",</div>
+              <div class="log-entry">"Resource": "*"</div>
+              <div class="log-entry">}</div>
+              <div class="log-entry">]</div>
+              <div class="log-entry">}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Bucket Policy (Block Public Access)</div>
+            <div class="console" style="max-height: 300px">
+              <div class="log-entry">
+                <span class="log-time">Bucket:</span>
+                <span class="log-info">gestao-documentos-ia-tcc-escolanuvem-2026</span>
+              </div>
+              <div class="log-entry">
+                BlockPublicAcls: <span class="log-ok">true</span>
+              </div>
+              <div class="log-entry">
+                IgnorePublicAcls: <span class="log-ok">true</span>
+              </div>
+              <div class="log-entry">
+                BlockPublicPolicy: <span class="log-ok">true</span>
+              </div>
+              <div class="log-entry">
+                RestrictPublicBuckets: <span class="log-ok">true</span>
+              </div>
+              <div class="log-entry">---</div>
+              <div class="log-entry">
+                ServerSideEncryption:
+                <span class="log-info">AES-256 / KMS</span>
+              </div>
+              <div class="log-entry">
+                Versioning: <span class="log-ok">Enabled</span>
+              </div>
+              <div class="log-entry">
+                ObjectLock: <span class="log-warn">Compliance Mode</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Simulacao de Isolamento por Usuario</div>
+          <p
+            style="font-size: 0.8rem; color: var(--text-2); margin-bottom: 12px"
+          >
+            A arquitetura garante isolamento usando prefixos no S3. Cada usuario
+            so acessa arquivos dentro do seu prefixo. A Lambda valida o usuario
+            autenticado antes de gerar URLs pre-assinadas.
+          </p>
+          <div class="form-group">
+            <label class="form-label"
+              >Testar tentativa de acesso indevido:</label
+            >
+            <select class="form-select" id="test-user-a">
+              <option value="user-001">
+                user-001 tenta acessar arquivo de user-002
+              </option>
+              <option value="user-002">
+                user-002 tenta acessar arquivo de user-003
+              </option>
+              <option value="user-003">
+                user-003 tenta acessar arquivo de user-001
+              </option>
+            </select>
+          </div>
+          <button
+            class="btn btn-danger btn-sm"
+            onclick="simulateUnauthorizedAccess()"
+          >
+            Simular Acesso Nao Autorizado
+          </button>
+          <div
+            id="unauthorized-result"
+            style="margin-top: 12px; font-size: 0.8rem"
+          ></div>
+        </div>
+      </div>
+
+      <!-- TAB: LIFECYCLE -->
+      <div class="panel" id="panel-lifecycle">
+        <div class="card">
+          <div class="card-title">Regra de Lifecycle - S3</div>
+          <div class="timeline">
+            <div class="timeline-step step-active">
+              <div style="font-size: 1.2rem">&#128196;</div>
+              <div><b>Standard</b></div>
+              <div>0-365 dias</div>
+              <div style="color: var(--accent); font-size: 0.6rem">
+                $0.023/GB
+              </div>
+            </div>
+            <div class="timeline-arrow">-></div>
+            <div class="timeline-step step-pending">
+              <div style="font-size: 1.2rem">&#129482;</div>
+              <div><b>Glacier Instant Retrieval</b></div>
+              <div>366-730 dias</div>
+              <div style="color: var(--accent-2); font-size: 0.6rem">
+                $0.004/GB
+              </div>
+            </div>
+
+          </div>
+          <p style="font-size: 0.8rem; color: var(--text-2)">
+            <b>Justificativa tecnica:</b> Apos 365 dias, os documentos raramente
+            sao acessados pelos clientes, mas precisam ser preservados para
+            futuro treinamento de IA. A regra Lifecycle configurada no bucket
+            transfere os objetos para Glacier Instant Retrieval apos 365 dias.
+            Os objetos permanecem nessa classe enquanto nao houver outra regra.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Custos da infraestrutura</div>
+          <p style="font-size: 0.8rem; color: var(--text-2)">
+            Os custos não são estimados neste simulador. O valor real depende
+            da região AWS, volume armazenado, quantidade de requisições,
+            transferência de dados e operações de recuperação. Para uma
+            estimativa, utilize a AWS Pricing Calculator.
+          </p>
+        </div>
+      </div>
+
+      <!-- TAB: MONITORAMENTO -->
+      <div class="panel" id="panel-monitor">
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-value" style="color: var(--accent-3)">
+              99,999999999%
+            </div>
+            <div class="metric-label">Durabilidade projetada do S3</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" style="color: var(--accent)">45ms</div>
+            <div class="metric-label">Latencia Media simulada da API</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" style="color: var(--accent-2)">0</div>
+            <div class="metric-label">Acessos Negados</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-value" style="color: var(--danger)">0</div>
+            <div class="metric-label">Erros Lambda simulada</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">CloudWatch Metrics (Simulado)</div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: repeat(2, 1fr);
+              gap: 12px;
+            "
+          >
+            <div
+              style="
+                background: var(--bg);
+                border-radius: var(--radius);
+                padding: 12px;
+              "
+            >
+              <div
+                style="
+                  font-size: 0.75rem;
+                  color: var(--text-2);
+                  margin-bottom: 8px;
+                "
+              >
+                Requisicoes por Hora
+              </div>
+              <svg viewBox="0 0 300 80" style="width: 100%">
+                <polyline
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="2"
+                  points="0,60 30,55 60,50 90,45 120,40 150,35 180,38 210,30 240,25 270,20 300,15"
+                />
+                <circle cx="300" cy="15" r="3" fill="var(--accent)" />
+              </svg>
+            </div>
+            <div
+              style="
+                background: var(--bg);
+                border-radius: var(--radius);
+                padding: 12px;
+              "
+            >
+              <div
+                style="
+                  font-size: 0.75rem;
+                  color: var(--text-2);
+                  margin-bottom: 8px;
+                "
+              >
+                Crescimento acumulado do acervo (GB)
+              </div>
+              <svg viewBox="0 0 300 80" style="width: 100%">
+                <polyline
+                  fill="none"
+                  stroke="var(--accent-3)"
+                  stroke-width="2"
+                  points="0,70 30,65 60,60 90,55 120,48 150,42 180,35 210,28 240,20 270,12 300,5"
+                />
+                <circle cx="300" cy="5" r="3" fill="var(--accent-3)" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            Alertas Propostos (CloudWatch e AWS Budgets)
+          </div>
+          <div style="font-size: 0.8rem; line-height: 2">
+            <div>Alarme: Erros Lambda > 5% -> Notifica SNS -> Email equipe</div>
+            <div>Alarme: Acessos negados > 10/min -> Alerta seguranca</div>
+            <div>Alarme: Custo mensal > $50 -> Notificacao financeira</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let files = [];
+      const users = {
+        "user-001": "Hellen",
+        "user-002": "Priscila",
+        "user-003": "Pedro Costa",
+      };
+
+      function switchTab(tab) {
+        document
+          .querySelectorAll(".tab")
+          .forEach((t) => t.classList.remove("active"));
+        document
+          .querySelectorAll(".panel")
+          .forEach((p) => p.classList.remove("active"));
+        event.target.classList.add("active");
+        document.getElementById("panel-" + tab).classList.add("active");
+        if (tab === "bucket") renderBucket();
+      }
+
+      const serviceDetails = {
+        apigw: {
+          title: "Amazon API Gateway",
+          content: `<ul>
+        <li><b>Tipo:</b> HTTP API com autorizacao JWT via Amazon Cognito</li>
+        <li><b>Rotas:</b> POST /upload e GET /arquivo</li>
+        <li><b>Integracao:</b> Lambda Proxy Integration</li>
+      </ul>`,
+        },
+        lambda: {
+          title: "AWS Lambda",
+          content: `<ul>
+        <li><b>Runtime:</b> Python 3.12</li>
+        <li><b>Memoria:</b> 128 MB</li>
+        <li><b>Timeout:</b> 10 segundos</li>
+        <li><b>Funcoes:</b> lambda-gestao-documentos-ia</li>
+      </ul>`,
+        },
+        s3: {
+          title: "Amazon S3",
+          content: `<ul>
+        <li><b>Bucket:</b> gestao-documentos-ia-tcc-escolanuvem-2026 (regiao us-east-1)</li>
+        <li><b>Block Public Access:</b> Habilitado em todas as configuracoes</li>
+        <li><b>Versioning:</b> Habilitado (protecao contra sobrescrita acidental)</li>
+        <li><b>Encryption:</b> SSE-S3 (AES-256)</li>
+        <li><b>Organizacao:</b> documentos/{user_id}/{document_id}/{filename}</li>
+      </ul>`,
+        },
+        iam: {
+          title: "AWS IAM",
+          content: `<ul>
+        <li><b>Lambda Execution Role:</b> Acesso minimo ao S3 (PutObject, GetObject, ListBucket)</li>
+        <li><b>Principio do Menor Privilegio:</b> Recursos restritos ao bucket especifico</li>
+        <li><b>Usuarios:</b> Nenhum acesso direto ao bucket</li>
+        <li><b>URLs Pre-assinadas:</b> Geradas pela Lambda com expiracao de 300 segundos (5 minutos)</li>
+        <li><b>Isolamento:</b> Prefixos S3 garantem separacao logica entre usuarios</li>
+      </ul>`,
+        },
+      };
+
+      function selectService(svc) {
+        document
+          .querySelectorAll(".arch-box")
+          .forEach((b) => b.classList.remove("selected"));
+        document.getElementById("box-" + svc).classList.add("selected");
+        const detail = document.getElementById("service-detail");
+        document.getElementById("detail-title").textContent =
+          serviceDetails[svc].title;
+        document.getElementById("detail-content").innerHTML =
+          serviceDetails[svc].content;
+        detail.style.display = "block";
+      }
+
+      function log(containerId, message, type) {
+        const container = document.getElementById(containerId);
+        const time = new Date().toLocaleTimeString("pt-BR");
+        const cls =
+          type === "ok"
+            ? "log-ok"
+            : type === "warn"
+              ? "log-warn"
+              : type === "error"
+                ? "log-warn"
+                : "log-info";
+        container.innerHTML += `<div class="log-entry"><span class="log-time">[${time}]</span> <span class="${cls}">${message}</span></div>`;
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function simulateUpload() {
+        const user = document.getElementById("upload-user").value;
+        const filename =
+          document.getElementById("upload-filename").value || "documento.pdf";
+        const size = parseFloat(document.getElementById("upload-size").value);
+        const age = parseInt(document.getElementById("upload-age").value);
+
+        log(
+          "upload-logs",
+          `POST /upload recebido de ${users[user]} (${user})`,
+          "info",
+        );
+        log("upload-logs", `Validando token JWT...`, "info");
+        log("upload-logs", `Token valido. Usuario autenticado: ${user}`, "ok");
+        log("upload-logs", `Arquivo: ${filename} (${size} MB)`, "info");
+        log("upload-logs", `Invocando Lambda: UploadHandler...`, "info");
+        log(
+          "upload-logs",
+          `Lambda: Validando tipo de arquivo (PDF, JPG, PNG)...`,
+          "info",
+        );
+        log("upload-logs", `Lambda: Tipo valido. Gerando prefixo S3...`, "ok");
+
+        let storageClass = "STANDARD";
+        let storageLabel = "Standard";
+        let storageTag = "tag-standard";
+        if (age >= 365) {
+          storageClass = "GLACIER";
+          storageLabel = "Glacier Instant Retrieval";
+          storageTag = "tag-glacier";
+        }
+
+        const fileId = "file-" + Date.now();
+        const file = {
+          id: fileId,
+          key: `documentos/${user}/${fileId}/${filename}`,
+          filename: filename,
+          user: user,
+          size: size,
+          age: age,
+          storageClass: storageClass,
+          storageLabel: storageLabel,
+          storageTag: storageTag,
+          uploadedAt: new Date(Date.now() - age * 86400000).toISOString(),
+        };
+
+        files.push(file);
+
+        log(
+          "upload-logs",
+          `Lambda: Upload para S3: s3://gestao-documentos-ia-tcc-escolanuvem-2026/${file.key}`,
+          "info",
+        );
+        log("upload-logs", `S3: Objeto armazenado com sucesso`, "ok");
+        log(
+          "upload-logs",
+          `S3: Classe de armazenamento: ${storageClass}`,
+          storageClass === "STANDARD" ? "ok" : "warn",
+        );
+        log("upload-logs", `Lambda: Retornando 201 Created`, "ok");
+        log(
+          "upload-logs",
+          `API Gateway: Resposta 201 enviada ao cliente`,
+          "ok",
+        );
+        log(
+          "arch-logs",
+          `Novo upload: ${filename} por ${users[user]} (${storageClass})`,
+          "ok",
+        );
+
+        updateMetrics();
+        updateDownloadOptions();
+        renderBucket();
+        showToast(
+          `Upload simulado! ${filename} armazenado como ${storageClass}`,
+        );
+      }
+
+      function simulateDownload() {
+        const user = document.getElementById("download-user").value;
+        const fileId = document.getElementById("download-file").value;
+        const resultDiv = document.getElementById("download-result");
+        const urlDiv = document.getElementById("presigned-url");
+        const checkDiv = document.getElementById("access-check");
+
+        if (!fileId) {
+          showToast("Selecione um arquivo primeiro!");
+          return;
+        }
+
+        const file = files.find((f) => f.id === fileId);
+        if (!file) return;
+
+        log("upload-logs", `GET /arquivo recebido de ${users[user]}`, "info");
+        log("upload-logs", `Solicitando arquivo: ${file.key}`, "info");
+        log("upload-logs", `Lambda: Validando permissao do usuario...`, "info");
+
+        const isOwner = file.user === user;
+
+        if (!isOwner) {
+          log(
+            "upload-logs",
+            `Lambda: ERRO - Usuario ${user} nao e dono do arquivo (dono: ${file.user})`,
+            "error",
+          );
+          log("upload-logs", `Lambda: Retornando 403 Forbidden`, "error");
+          checkDiv.innerHTML = `<span style="color:var(--danger);">ACESSO NEGADO: ${users[user]} nao tem permissao para acessar arquivos de ${users[file.user]}</span>`;
+          resultDiv.style.display = "block";
+          urlDiv.textContent = "";
+          showToast("Acesso negado! Isolamento por usuario funcionando.");
+          return;
+        }
+
+        log(
+          "upload-logs",
+          `Lambda: Permissao confirmada. Gerando URL pre-assinada...`,
+          "ok",
+        );
+        const presignedUrl = `https://gestao-documentos-ia-tcc-escolanuvem-2026.s3.amazonaws.com/${file.key}?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIA.../${new Date().toISOString().slice(0, 10)}/us-east-1/s3/aws4_request&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=abc123...def456`;
+
+        urlDiv.textContent = presignedUrl;
+        checkDiv.innerHTML = `<span style="color:var(--accent-3);">Acesso autorizado! URL valida ate ${new Date(Date.now() + 5 * 60000).toLocaleTimeString("pt-BR")}</span>`;
+        resultDiv.style.display = "block";
+
+        log(
+          "upload-logs",
+          `Lambda: URL pre-assinada gerada (expira em 5 min)`,
+          "ok",
+        );
+        log(
+          "upload-logs",
+          `API Gateway: Resposta 200 com URL pre-assinada`,
+          "ok",
+        );
+        showToast("URL pre-assinada gerada com sucesso!");
+      }
+
+      function simulateUnauthorizedAccess() {
+        const userA = document.getElementById("test-user-a").value;
+        const otherUsers = Object.keys(users).filter((u) => u !== userA);
+        const targetUser =
+          otherUsers[Math.floor(Math.random() * otherUsers.length)];
+        const targetFile = files.find((f) => f.user === targetUser);
+
+        const result = document.getElementById("unauthorized-result");
+
+        if (!targetFile) {
+          result.innerHTML = `<span style="color:var(--text-2);">Nenhum arquivo do usuario alvo ainda. Faca upload primeiro!</span>`;
+          return;
+        }
+
+        result.innerHTML = `
+      <div style="background:rgba(239,68,68,0.1); border:1px solid var(--danger); border-radius:var(--radius); padding:12px;">
+        <div style="color:var(--danger); font-weight:600;">TENTATIVA BLOQUEADA</div>
+        <div style="margin-top:8px; line-height:1.6;">
+          Usuario: <b>${users[userA]} (${userA})</b><br>
+          Tentou acessar: <b>${targetFile.filename}</b><br>
+          Dono do arquivo: <b>${users[targetUser]} (${targetUser})</b><br>
+          Prefixo S3: <code>${targetFile.key}</code><br><br>
+          <span style="color:var(--accent-3);">A Lambda validou o usuario e negou o acesso. O principio do menor privilegio esta funcionando!</span>
+        </div>
+      </div>
+    `;
+      }
+
+      function renderBucket() {
+        const container = document.getElementById("bucket-folders");
+        if (files.length === 0) {
+          container.innerHTML =
+            '<div style="text-align:center; color:var(--text-2); padding:40px;">Nenhum arquivo armazenado ainda. Use a aba Upload para adicionar documentos.</div>';
+          updateStorageBar();
+          return;
+        }
+
+        const byUser = {};
+        files.forEach((f) => {
+          if (!byUser[f.user]) byUser[f.user] = [];
+          byUser[f.user].push(f);
+        });
+
+        let html = "";
+        Object.keys(byUser).forEach((userId) => {
+          const userFiles = byUser[userId];
+          const totalSize = userFiles
+            .reduce((a, f) => a + f.size, 0)
+            .toFixed(1);
+          html += `
+        <div class="prefix-folder">
+          <div class="prefix-header" onclick="toggleFolder(this)">
+            <span>&#128193;</span>
+            <span>documentos/${userId}/ (${userFiles.length} arquivos, ${totalSize} MB)</span>
+            <span style="margin-left:auto; font-size:0.65rem; color:var(--text-2);">${users[userId]}</span>
+          </div>
+          <div class="prefix-files open">
+            ${userFiles
+              .map(
+                (f) => `
+              <div class="file-item">
+                <div class="file-info">
+                  <span>&#128196;</span>
+                  <span>${f.filename}</span>
+                  <span class="file-tag ${f.storageTag}">${f.storageLabel}</span>
+                </div>
+                <span style="color:var(--text-2); font-size:0.65rem;">${f.size} MB</span>
+              </div>
+            `,
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+        });
+
+        container.innerHTML = html;
+        updateStorageBar();
+      }
+
+      function toggleFolder(header) {
+        const files = header.nextElementSibling;
+        files.classList.toggle("open");
+      }
+
+      function updateStorageBar() {
+        const counts = { STANDARD: 0, GLACIER: 0 };
+        files.forEach((f) => {
+          if (counts[f.storageClass] !== undefined) {
+            counts[f.storageClass]++;
+          }
+        });
+        const total = files.length || 1;
+
+        document.getElementById("bar-standard").style.width =
+          (counts.STANDARD / total) * 100 + "%";
+        document.getElementById("bar-glacier").style.width =
+          (counts.GLACIER / total) * 100 + "%";
+
+        document.getElementById("count-standard").textContent = counts.STANDARD;
+        document.getElementById("count-glacier").textContent = counts.GLACIER;
+      }
+
+      function updateMetrics() {
+        document.getElementById("metric-files").textContent = files.length;
+        const totalMB = files.reduce((a, f) => a + f.size, 0).toFixed(1);
+        document.getElementById("metric-storage").textContent = totalMB + " MB";
+
+        document.getElementById("metric-cost").textContent =
+          "Não estimado";
+      }
+
+      function updateDownloadOptions() {
+        const select = document.getElementById("download-file");
+        select.innerHTML =
+          '<option value="">-- Selecione um arquivo --</option>';
+        files.forEach((f) => {
+          const option = document.createElement("option");
+          option.value = f.id;
+          option.textContent = `${f.filename} (${users[f.user]}) [${f.storageLabel}]`;
+          select.appendChild(option);
+        });
+      }
+
+      function showToast(message) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.textContent = message;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+      }
+
+      // INIT
+      log("arch-logs", "Arquitetura Serverless inicializada", "ok");
+      log("arch-logs", "API Gateway: Online", "ok");
+      log("arch-logs", "Lambda functions: Prontas", "ok");
+      log("arch-logs", "S3 Bucket gestao-documentos-ia-tcc-escolanuvem-2026: Acessivel", "ok");
+      log("arch-logs", "IAM Policies: Aplicadas", "ok");
+      log(
+        "arch-logs",
+        "Lifecycle Policy: Ativa (apos 365 dias -> Glacier Instant Retrieval)",
+        "ok",
+      );
+      log("arch-logs", "CloudWatch: Monitoramento ativo", "ok");
+
+      const demoFiles = [
+        {
+          id: "demo-1",
+          key: "documentos/user-001/demo-1/contrato_cliente_a.pdf",
+          filename: "contrato_cliente_a.pdf",
+          user: "user-001",
+          size: 2.5,
+          age: 0,
+          storageClass: "STANDARD",
+          storageLabel: "Standard",
+          storageTag: "tag-standard",
+          uploadedAt: new Date().toISOString(),
+        },
+        {
+          id: "demo-2",
+          key: "documentos/user-001/demo-2/nota_fiscal_001.pdf",
+          filename: "nota_fiscal_001.pdf",
+          user: "user-001",
+          size: 1.2,
+          age: 0,
+          storageClass: "STANDARD",
+          storageLabel: "Standard",
+          storageTag: "tag-standard",
+          uploadedAt: new Date().toISOString(),
+        },
+        {
+          id: "demo-3",
+          key: "documentos/user-002/demo-3/relatorio_anual.pdf",
+          filename: "relatorio_anual.pdf",
+          user: "user-002",
+          size: 15,
+          age: 400,
+          storageClass: "GLACIER",
+          storageLabel: "Glacier Instant Retrieval",
+          storageTag: "tag-glacier",
+          uploadedAt: new Date(Date.now() - 400 * 86400000).toISOString(),
+        },
+        {
+          id: "demo-4",
+          key: "documentos/user-002/demo-4/foto_documento.jpg",
+          filename: "foto_documento.jpg",
+          user: "user-002",
+          size: 5.3,
+          age: 30,
+          storageClass: "STANDARD",
+          storageLabel: "Standard",
+          storageTag: "tag-standard",
+          uploadedAt: new Date(Date.now() - 30 * 86400000).toISOString(),
+        },
+        {
+          id: "demo-5",
+          key: "documentos/user-003/demo-5/historico_2023.pdf",
+          filename: "historico_2023.pdf",
+          user: "user-003",
+          size: 8.7,
+          age: 800,
+          storageClass: "GLACIER",
+          storageLabel: "Glacier Instant Retrieval",
+          storageTag: "tag-glacier",
+          uploadedAt: new Date(Date.now() - 800 * 86400000).toISOString(),
+        },
+      ];
+      files = demoFiles;
+      updateMetrics();
+      updateDownloadOptions();
+      renderBucket();
+      log(
+        "arch-logs",
+        `Dados de demonstracao carregados: ${files.length} arquivos`,
+        "ok",
+      );
+    </script>
+  </body>
+</html>
